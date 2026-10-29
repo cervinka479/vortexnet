@@ -30,3 +30,7 @@ __pycache__/
 .idea/
 .DS_Store
 notes.txt
+
+/docs
+# Private working notes (kept local only, not part of the public repo)
+/docs/
