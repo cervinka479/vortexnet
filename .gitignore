@@ -33,6 +33,6 @@ notes.txt
 
 CLAUDE.md
 /docs
-# Private working notes (kept local only, not part of the public repo)
+# Private working notes (separate private repository nested in notes/)
 /CLAUDE.md
-/docs/
+/notes/

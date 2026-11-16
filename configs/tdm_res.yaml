@@ -1,0 +1,3 @@
+# Variant A: predict the residual tensor only; shear follows as pack(A) - res.
+extends: base.yaml
+name: tdm_res

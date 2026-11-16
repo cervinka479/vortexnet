@@ -1,0 +1,14 @@
+# Variant B: predict residual and shear tensors jointly, penalise pack(A) - res - shear.
+# The shear_* columns are derived from the CSV at load time (data module, phase 2).
+extends: base.yaml
+name: tdm_res_shear
+
+data:
+  targets:
+    - name: res
+      columns: [res_11, res_21, res_31, res_12, res_22, res_32, res_13, res_23, res_33]
+    - name: shear
+      columns: [shear_11, shear_21, shear_31, shear_12, shear_22, shear_32, shear_13, shear_23, shear_33]
+
+loss:
+  consistency_weight: 1.0
