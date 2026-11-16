@@ -32,5 +32,5 @@ __pycache__/
 notes.txt
 
 /docs
-# Private working notes (kept local only, not part of the public repo)
-/docs/
+# Private working notes (separate private repository nested in notes/)
+/notes/
