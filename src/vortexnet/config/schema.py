@@ -34,6 +34,8 @@ class DataConfig(StrictModel):
     n_rows: int | None = Field(default=None, ge=1)
     val_fraction: float = Field(default=0.1, gt=0, lt=1)
     test_fraction: float = Field(default=0.1, ge=0, lt=1)
+    split_seed: int = 0
+    cache_dir: Path | None = None
 
     @model_validator(mode="after")
     def _check_columns_and_splits(self) -> DataConfig:
