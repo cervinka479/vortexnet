@@ -81,7 +81,7 @@ class ModelConfig(StrictModel):
 
 
 class LossConfig(StrictModel):
-    type: Literal["mse"] = "mse"
+    type: Literal["mse", "huber"] = "mse"
     consistency_weight: float = Field(default=0.0, ge=0)
 
 

@@ -33,6 +33,10 @@ def register_loss(name: str) -> Callable[[ElementwiseLoss], ElementwiseLoss]:
 def squared_error(prediction: Tensor, target: Tensor) -> Tensor:
     return (prediction - target) ** 2
 
+@register_loss("huber")
+def huber_loss(prediction: Tensor, target: Tensor) -> Tensor:
+    return torch.nn.functional.huber_loss(prediction, target, reduction="none")
+
 
 class GroupedLoss:
     """Weighted sum of per-group mean losses, plus an optional consistency penalty.
