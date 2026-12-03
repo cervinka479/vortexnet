@@ -5,8 +5,10 @@ name: tdm_res_shear
 
 data:
   targets:
-    - name: res
-      columns: [res_11, res_21, res_31, res_12, res_22, res_32, res_13, res_23, res_33]
+    - name: res_strain
+      columns: [res_11, res_22, res_33, res_12, res_13, res_23]
+    - name: res_vort
+      columns: [res_21, res_31, res_32]
     - name: shear
       columns: [shear_11, shear_21, shear_31, shear_12, shear_22, shear_32, shear_13, shear_23, shear_33]
 
