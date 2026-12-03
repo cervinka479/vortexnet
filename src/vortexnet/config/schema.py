@@ -37,6 +37,20 @@ class DataConfig(StrictModel):
     split_seed: int = 0
     cache_dir: Path | None = None
 
+    @property
+    def target_columns(self) -> list[str]:
+        return [c for g in self.targets for c in g.columns]
+
+    @property
+    def target_slices(self) -> dict[str, slice]:
+        """Position of every target group inside the concatenated target tensor."""
+        slices: dict[str, slice] = {}
+        start = 0
+        for group in self.targets:
+            slices[group.name] = slice(start, start + len(group.columns))
+            start += len(group.columns)
+        return slices
+
     @model_validator(mode="after")
     def _check_columns_and_splits(self) -> DataConfig:
         names = [g.name for g in self.targets]
@@ -118,7 +132,7 @@ class ExperimentConfig(StrictModel):
 
     @property
     def target_columns(self) -> list[str]:
-        return [c for g in self.data.targets for c in g.columns]
+        return self.data.target_columns
 
 
 def config_hash(config: ExperimentConfig, length: int = 12) -> str:

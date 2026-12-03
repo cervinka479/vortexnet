@@ -89,17 +89,11 @@ def column_stats(table: np.ndarray, names: list[str]) -> dict[str, tuple[float, 
 def load_data(config: DataConfig, device: torch.device | str = "cpu") -> DataBundle:
     """Load the dataset described by ``config`` and place all three splits on ``device``."""
     features = list(config.features)
-    targets = [c for group in config.targets for c in group.columns]
+    targets = config.target_columns
     table = load_table(config, features + targets)
     stats = column_stats(table, features + targets)
     for name, (mean, std) in stats.items():
         logger.info("column %-12s mean=%+.4f std=%.4f", name, mean, std)
-
-    target_slices: dict[str, slice] = {}
-    start = 0
-    for group in config.targets:
-        target_slices[group.name] = slice(start, start + len(group.columns))
-        start += len(group.columns)
 
     tensor = torch.from_numpy(table)
     n_features = len(features)
@@ -117,7 +111,7 @@ def load_data(config: DataConfig, device: torch.device | str = "cpu") -> DataBun
         test=make(test_idx),
         features=features,
         targets=targets,
-        target_slices=target_slices,
+        target_slices=config.target_slices,
         stats=stats,
     )
 

@@ -6,8 +6,10 @@ data:
   csv: data/tdm_train.csv
   features: [A_11, A_21, A_31, A_12, A_22, A_32, A_13, A_23, A_33]
   targets:
-    - name: res
-      columns: [res_11, res_21, res_31, res_12, res_22, res_32, res_13, res_23, res_33]
+    - name: res_strain
+      columns: [res_11, res_22, res_33, res_12, res_13, res_23]
+    - name: res_vort
+      columns: [res_21, res_31, res_32]
   val_fraction: 0.1
   test_fraction: 0.1
 

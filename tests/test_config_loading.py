@@ -163,8 +163,8 @@ def test_shipped_configs_are_valid(name: str) -> None:
     assert cfg.name == name.removesuffix(".yaml")
 
 
-def test_variant_b_has_two_target_groups() -> None:
+def test_variant_b_adds_shear_group() -> None:
     cfg = load_config(CONFIGS / "tdm_res_shear.yaml")
-    assert [g.name for g in cfg.data.targets] == ["res", "shear"]
+    assert [g.name for g in cfg.data.targets] == ["res_strain", "res_vort", "shear"]
     assert cfg.n_outputs == 18
     assert cfg.loss.consistency_weight == 1.0
