@@ -48,5 +48,20 @@ def train(
     typer.echo(f"run saved to {result.directory}")
 
 
+@app.command()
+def sweep(path: Path) -> None:
+    """Run every combination of a sweep file, skipping finished runs, and tabulate results."""
+    import pandas as pd
+
+    from vortexnet.sweep import load_sweep, run_sweep
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("vortexnet.training").setLevel(logging.WARNING)
+    logging.getLogger("vortexnet.data").setLevel(logging.WARNING)
+    directory = run_sweep(load_sweep(path), source=path)
+    typer.echo(pd.read_csv(directory / "summary.csv").to_string(index=False))
+    typer.echo(f"tables saved to {directory}")
+
+
 if __name__ == "__main__":
     app()

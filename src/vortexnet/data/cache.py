@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 from pathlib import Path
 
 import numpy as np
@@ -50,5 +51,7 @@ def load_columns(
     frame = pd.read_csv(csv, usecols=columns, dtype=np.float32, nrows=n_rows)
     array = np.ascontiguousarray(frame[columns].to_numpy(dtype=np.float32))
     cache_dir.mkdir(parents=True, exist_ok=True)
-    np.save(cache_file, array)
+    partial = cache_file.with_name(f"{cache_file.stem}.{os.getpid()}.tmp.npy")
+    np.save(partial, array)
+    os.replace(partial, cache_file)
     return array
