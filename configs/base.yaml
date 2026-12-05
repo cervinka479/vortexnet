@@ -3,7 +3,7 @@ name: base
 output_dir: outputs
 
 data:
-  csv: data/tdm_train.csv
+  csv: data/tdm_train_uniform_100K.csv
   features: [A_11, A_21, A_31, A_12, A_22, A_32, A_13, A_23, A_33]
   targets:
     - name: res_strain
