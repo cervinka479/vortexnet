@@ -1,0 +1,9 @@
+# Example sweep: 2 network widths x 3 seeds on one experiment config.
+# Run with: vortexnet sweep configs/sweeps/example.yaml
+name: example
+configs: [../tdm_res.yaml]
+set:
+  training.epochs: 50
+grid:
+  model.hidden: [[64, 64], [128, 128, 128]]
+  training.seed: [1, 2, 3]
