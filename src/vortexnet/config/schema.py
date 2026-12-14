@@ -83,6 +83,10 @@ class ModelConfig(StrictModel):
 class LossConfig(StrictModel):
     type: Literal["mse", "huber"] = "mse"
     consistency_weight: float = Field(default=0.0, ge=0)
+    norm_weight: float = Field(default=0.0, ge=0)
+    weighting: Literal["none", "relative", "vortex"] = "none"
+    relative_floor: float = Field(default=0.02, gt=0)
+    vortex_weight: float = Field(default=4.0, gt=0)
 
 
 class OptimizerConfig(StrictModel):

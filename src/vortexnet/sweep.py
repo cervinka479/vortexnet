@@ -80,10 +80,11 @@ def expand(sweep: SweepConfig) -> list[tuple[ExperimentConfig, dict[str, Any]]]:
     return runs
 
 
-def run_sweep(sweep: SweepConfig, source: Path | None = None) -> Path:
+def run_sweep(sweep: SweepConfig, source: Path | None = None, plot: bool = False) -> Path:
     """Execute all runs of ``sweep`` sequentially and write the result tables.
 
     Returns the sweep directory. ``source`` is the sweep file, copied there for reference.
+    ``plot`` keeps ``training.png`` of the run in progress up to date.
     """
     runs = expand(sweep)
     directory = runs[0][0].output_dir / "sweeps" / sweep.name
@@ -104,7 +105,7 @@ def run_sweep(sweep: SweepConfig, source: Path | None = None) -> Path:
             key = f"{device}|{config.data.model_dump_json()}"
             if key not in datasets:
                 datasets[key] = load_data(config.data, device)
-            metrics = fit(config, data=datasets[key]).metrics
+            metrics = fit(config, data=datasets[key], plot=plot).metrics
         rows.append(_row(config, point, metrics))
         write_tables(rows, list(sweep.grid), directory)
     return directory

@@ -2,7 +2,9 @@
 
 A run lives in ``<output_dir>/<name>/seed_<seed>/`` and contains ``config.yaml`` (the resolved
 config), ``history.json`` (one record per epoch), ``best.pt`` (weights with the lowest
-validation loss) and ``metrics.json`` (final validation and test results).
+validation loss) and ``metrics.json`` (final validation and test results). With plotting
+enabled it also holds ``training.png`` while the run is in progress (a live preview) and
+``training.pdf`` with the final curves once it has finished.
 """
 
 from __future__ import annotations
@@ -91,6 +93,9 @@ class Callback:
     def on_epoch_end(self, state: TrainState) -> None:
         raise NotImplementedError
 
+    def on_train_end(self, state: TrainState) -> None:
+        """Called once after the last epoch."""
+
 
 class BestCheckpoint(Callback):
     """Track the best validation loss and save the corresponding weights."""
@@ -125,6 +130,36 @@ class HistoryWriter(Callback):
     def on_epoch_end(self, state: TrainState) -> None:
         if state.directory is not None:
             _write_json(state.directory / "history.json", state.history)
+
+
+class HistoryPlot(Callback):
+    """Redraw ``training.png`` during training, at most once per ``min_interval`` seconds.
+
+    After the last epoch the final curves are written as ``training.pdf`` and the PNG,
+    which only serves as a live preview, is removed.
+    """
+
+    def __init__(self, title: str, min_interval: float = 2.0) -> None:
+        self.title = title
+        self.min_interval = min_interval
+        self._last = float("-inf")
+
+    def on_epoch_end(self, state: TrainState) -> None:
+        if time.perf_counter() - self._last >= self.min_interval:
+            self._draw(state)
+
+    def on_train_end(self, state: TrainState) -> None:
+        self._draw(state, "training.pdf")
+        if state.directory is not None:
+            (state.directory / "training.png").unlink(missing_ok=True)
+
+    def _draw(self, state: TrainState, name: str = "training.png") -> None:
+        if state.directory is None:
+            return
+        from vortexnet.plotting import plot_history
+
+        plot_history(state.history, state.directory / name, self.title)
+        self._last = time.perf_counter()
 
 
 class ConsoleLogger(Callback):
@@ -202,11 +237,13 @@ def fit(
     data: DataBundle | None = None,
     save: bool = True,
     overwrite: bool = False,
+    plot: bool = False,
 ) -> TrainResult:
     """Train the model described by ``config`` and evaluate its best weights.
 
     ``data`` may be passed to reuse an already loaded dataset across runs. With ``save``
-    disabled nothing is written and the final metrics refer to the last epoch.
+    disabled nothing is written and the final metrics refer to the last epoch. ``plot``
+    keeps ``training.png`` in the run directory up to date during training.
     """
     directory = run_dir(config) if save else None
     if directory is not None:
@@ -232,6 +269,8 @@ def fit(
     if stopping is not None:
         callbacks.append(EarlyStopping(stopping.patience))
     callbacks += [HistoryWriter(), ConsoleLogger()]
+    if plot:
+        callbacks.append(HistoryPlot(f"{config.name} / seed {training.seed}"))
 
     n_params = count_parameters(model)
     logger.info(
@@ -264,6 +303,8 @@ def fit(
             callback.on_epoch_end(state)
         if state.stop:
             break
+    for callback in callbacks:
+        callback.on_train_end(state)
 
     if directory is not None:
         model.load_state_dict(torch.load(directory / "best.pt", map_location=device))

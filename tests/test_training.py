@@ -94,3 +94,18 @@ def test_early_stopping_follows_best_checkpoint() -> None:
         if state.stop:
             break
     assert (state.epoch, state.best_epoch, state.best_val) == (4, 2, 0.5)
+
+
+def test_plot_option_writes_training_curves(config: ExperimentConfig) -> None:
+    fit(config, plot=True)
+    assert (run_dir(config) / "training.pdf").read_bytes().startswith(b"%PDF")
+    assert not (run_dir(config) / "training.png").exists()
+    assert not list(run_dir(config).glob("*.tmp.*"))
+
+
+def test_plot_run_redraws_from_history(config: ExperimentConfig) -> None:
+    from vortexnet.plotting import plot_run
+
+    fit(config)
+    assert plot_run(run_dir(config)) == run_dir(config) / "training.pdf"
+    assert plot_run(run_dir(config), "training.png").stat().st_size > 10_000
