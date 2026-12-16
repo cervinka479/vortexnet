@@ -8,9 +8,28 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    model_validator,
+)
+
+
+def _forward_slashes(value: object) -> object:
+    return value.replace("\\", "/") if isinstance(value, str) else value
+
+
+PortablePath = Annotated[
+    Path,
+    BeforeValidator(_forward_slashes),
+    PlainSerializer(lambda path: path.as_posix(), return_type=str, when_used="json"),
+]
+"""A path stored with forward slashes, so configs written on Windows load on Linux and back."""
 
 
 class StrictModel(BaseModel):
@@ -28,14 +47,14 @@ class TargetGroup(StrictModel):
 
 
 class DataConfig(StrictModel):
-    csv: Path
+    csv: PortablePath
     features: list[str] = Field(min_length=1)
     targets: list[TargetGroup] = Field(min_length=1)
     n_rows: int | None = Field(default=None, ge=1)
     val_fraction: float = Field(default=0.1, gt=0, lt=1)
     test_fraction: float = Field(default=0.1, ge=0, lt=1)
     split_seed: int = 0
-    cache_dir: Path | None = None
+    cache_dir: PortablePath | None = None
 
     @property
     def target_columns(self) -> list[str]:
@@ -120,7 +139,7 @@ class ExperimentConfig(StrictModel):
     """Fully resolved configuration of one training run."""
 
     name: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
-    output_dir: Path = Path("outputs")
+    output_dir: PortablePath = Path("outputs")
     data: DataConfig
     model: ModelConfig
     loss: LossConfig = LossConfig()

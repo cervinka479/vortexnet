@@ -79,3 +79,11 @@ def test_hash_is_stable_and_sensitive() -> None:
     assert config_hash(a) == config_hash(b)
     assert config_hash(a) != config_hash(c)
     assert len(config_hash(a)) == 12
+
+
+def test_paths_are_portable_between_platforms() -> None:
+    posix = ExperimentConfig.model_validate(with_(data__csv="data/sub/file.csv"))
+    windows = ExperimentConfig.model_validate(with_(data__csv="data\\sub\\file.csv"))
+    assert windows.data.csv == posix.data.csv
+    assert windows.model_dump(mode="json")["data"]["csv"] == "data/sub/file.csv"
+    assert config_hash(windows) == config_hash(posix)
